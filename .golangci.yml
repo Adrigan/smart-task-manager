@@ -1,0 +1,10 @@
+# Этот конфиг не является строгой рекомендацией — просто пример для большого проекта.
+version: "2"
+
+linters:
+  enable:
+    - revive
+    - errcheck
+    - staticcheck
+    - gosec
+    - ineffassign

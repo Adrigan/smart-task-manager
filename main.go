@@ -1,20 +1,58 @@
+// Package main
 package main
 
 import (
 	"fmt"
+	"sync"
 )
 
-// TIP <p>To run your code, right-click the code and select <b>Run</b>.</p> <p>Alternatively, click
-// the <icon src="AllIcons.Actions.Execute"/> icon in the gutter and select the <b>Run</b> menu item from here.</p>
-func main() {
-	//TIP <p>Press <shortcut actionId="ShowIntentionActions"/> when your caret is at the underlined text
-	// to see how GoLand suggests fixing the warning.</p><p>Alternatively, if available, click the lightbulb to view possible fixes.</p>
-	s := "gopher"
-	fmt.Println("Hello and welcome, %s!", s)
+func ProcessTasks(tasks []string) {
+	wg := new(sync.WaitGroup)
+	countChan := make(chan int)
 
-	for i := 1; i <= 5; i++ {
-		//TIP <p>To start your debugging session, right-click your code in the editor and select the Debug option.</p> <p>We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-		// for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.</p>
-		fmt.Println("i =", 100/i)
+	for _, task := range tasks {
+		wg.Go(func() {
+			fmt.Printf("Processing task: %s\n", task)
+
+			// Потенциально небезопасный доступ к общей переменной
+			countChan <- 1
+
+			// Имитация работы
+			fmt.Println(riskyOperation(task))
+		})
 	}
+
+	go func() {
+		wg.Wait()
+		close(countChan)
+	}()
+
+	counter := 0
+
+	for count := range countChan {
+		counter += count
+	}
+
+	fmt.Println("All tasks processed. Counter:", counter)
+}
+
+func riskyOperation(input string) string {
+	// Упрощенная логика, которая всегда возвращает nil для ошибки
+	// (но линтер может проверить, что ошибка всегда nil)
+	return input + "_processed"
+}
+
+func main() {
+	tasks := []string{"task1", "task2", "task3"}
+
+	// Вызываем функцию, игнорируя потенциальные ошибки
+	ProcessTasks(tasks)
+
+	// Неиспользуемая переменная
+	unusedVar := "I am not used"
+	_ = unusedVar // Это костыль, но иногда используется
+
+	// Неидиоматичное именование переменной (должно быть camelCase)
+	anotherUnusedVar := 42
+	_ = anotherUnusedVar
 }
